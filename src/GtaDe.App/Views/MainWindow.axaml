@@ -127,8 +127,16 @@
                     ToolTip.Tip="Save a copy under a new name"
                     HorizontalAlignment="Stretch" Padding="6,8" />
           </Grid>
-        </StackPanel>
 
+          <Button Content="Advanced: Export Raw Data"
+                  Command="{Binding ExportRawDataCommand}"
+                  CommandParameter="{Binding $parent[TopLevel].StorageProvider}" />
+
+          <Button Content="Advanced: Import Raw Data"
+                  Command="{Binding ImportRawDataCommand}"
+                  CommandParameter="{Binding $parent[TopLevel].StorageProvider}" />
+        </StackPanel>
+        
         <ScrollViewer IsVisible="{Binding SelectedGame.IsSupported}">
           <ItemsControl Margin="10,0" ItemsSource="{Binding NavGroups}">
             <ItemsControl.ItemTemplate>
@@ -203,6 +211,7 @@
                   Command="{Binding ReloadCommand}" />
         </Grid>
       </Border>
+
 
       <Panel Grid.Row="2">
         <ContentControl Content="{Binding CurrentPage}"

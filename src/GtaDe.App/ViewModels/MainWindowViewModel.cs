@@ -621,4 +621,63 @@ public sealed partial class MainWindowViewModel : ObservableObject
         RevertCommand.NotifyCanExecuteChanged();
         ReloadCommand.NotifyCanExecuteChanged();
     }
+    
+    //public global::GtaDe.SaveFormat.DeSaveFile? Document;
+    [RelayCommand]
+    private async Task ExportRawDataAsync(IStorageProvider storageProvider)
+    {
+        if (Document.Data == null || storageProvider == null)
+            return;
+
+        var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export Raw Save Data",
+            SuggestedFileName = "raw_save_data.bin",
+            DefaultExtension = "bin",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("Binary Data") { Patterns = new[] { "*.bin" } },
+                new FilePickerFileType("All Files") { Patterns = new[] { "*.*" } }
+            }
+        });
+
+        if (file is not null)
+        {
+            await using var stream = await file.OpenWriteAsync();
+            await stream.WriteAsync(Document.Data);
+        }
+    }
+    
+    [RelayCommand]
+    private async Task ImportRawDataAsync(IStorageProvider storageProvider)
+    {
+   
+        
+        if (Document.Data == null || storageProvider == null)
+            return;
+
+        var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import Raw Save Data",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("Binary Data") { Patterns = new[] { "*.bin" } },
+                new FilePickerFileType("All Files") { Patterns = new[] { "*.*" } }
+            }
+        });
+
+        if (files.Count > 0)
+        {
+            await using var stream = await files[0].OpenReadAsync();
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+
+            memoryStream.ToArray().CopyTo(Document.Data, 0);
+            // IMPORTANT: Call whatever method you use to re-parse Data into your UI properties
+            // e.g., ParseSaveData(); or OnPropertyChanged(string.Empty);
+            RefreshAllPages();
+        }
+    }
+    
 }
