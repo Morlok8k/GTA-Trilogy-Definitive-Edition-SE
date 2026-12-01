@@ -1,3 +1,38 @@
+# FORK INFO:
+
+This is the source code needed to add a quick and dirty way to export and import the RAW save data from inside the Unreal-wrapped save files.
+
+This save editor is beautifully written, so lets give a big thanks to clokyyyy!  They have definitely put in a lot of time and effort into this.  I on the other hand just slapped two buttons into it, which pulls out the raw unpacked data out of the memory, and shoves it back in respectively.  I have added no additional sanity checks, however clokyyyy's original code will automatically recalculate the internal checksum, so your wont need to worry about that.
+
+**I have not provided a Windows executable here.  This is the code only.**  If you are sufficiently motivated enough, like I was: download the dotnet9.0 SDK, and Rider.  I did this all on Linux as well.  
+
+YMMV, and this may crash on import if you import RAW data from a different save.
+NOTE: These new import and export functions are specifically intended to export your raw data, modify it, and import it back into the same file.
+
+## Why I made this Quick-and-dirty edit:
+
+I just needed to HEX-edit my save file to remove a glitched radar blip that persisted after the mission was over, AND THERE WAS NO EXISTING WAY TO DO THIS.  GTA3:RE has this unreal wrapping over the save files.  I found this code that unpacks, edits, and repacks the save files... but not the edit I needed.  A quick scan of the code showed me that unpacked code sat in memory - I just needed to save it to a file.  So I whipped this up real quick and it worked.
+
+For anyone with the same issue:  Whenever I was in a mission, I had a permanent radar blip directing me to the Portland Pay and Spray.  Using a HEX Editor, i found the Block 10 Radar section by searching for "RDR" (which is `52 44 52`).
+
+Reference: https://gtamods.com/wiki/Saves_(GTA_3)
+
+My code went from :
+`00 00 52 44 52 00 20 06 00 00 02 00 FF FF 05 00 00 00 04 00 00 00 00 00 00 00 00 40 67 44 00 C0 B3 C3 00 40 67 44 00 C0 B3 C3 00 00 A0 41 13 09 01 01 00 00 80 3F 01 00 03 00 12 00 00 00 00 05 00 00 00 04 00 00 00 00 00 00 00 00 40 67 44 00 C0 B3 C3 00 40 67 44 00 C0 B3 C3 00 00 A0 41 4C 4B 01 01 00 00 80 3F 01 00 03 00 12 00 00 00 00
+`
+
+To:
+`00 00 52 44 52 00 20 06 00 00 02 00 FF FF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+`
+
+Very important: that `02 00 FF FF` is the end of the header, the first radar blip starts on the `05` after it, and is 40 bytes long.
+
+If you find yourself in need of this, good luck, and I hope I helped.
+- Morlok8k
+
+
+
+
 # GTA Trilogy: Definitive Edition Save Editor
 
 A native Windows save editor for *GTA III*, *Vice City* and *San Andreas – The Definitive Edition*
@@ -8,7 +43,7 @@ starts instantly and draws its own light or dark themed UI.
 
 | To… | You need |
 |---|---|
-| **Run the editor** | Windows 10 or 11, 64-bit, and the [.NET 9 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/9.0). Nothing else: every library is bundled inside the exe. |
+| **Run the editor** | ~~Windows 10 or 11, 64-bit, and the [.NET 9 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/9.0). Nothing else: every library is bundled inside the exe.~~ |
 | **Build from source** | The [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (9.0.100 or newer). NuGet restores every package on first build. Visual Studio 2022 17.12+, Rider or VS Code with C# Dev Kit are optional. |
 
 ## Running it
